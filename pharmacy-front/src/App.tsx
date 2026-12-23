@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
-import PharmacyCard from '@/components/pharmacyCard'
+import PharmacyCard from '@/components/PharmacyCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { samplePharmacies } from '@/data/sampleData'
