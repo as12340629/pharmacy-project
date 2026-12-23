@@ -8,7 +8,8 @@ spring:
     password: ${DB_PW}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none # update 는 이미 있는 테이블 create 는 테이블을 만든다
+      # validate , none DB가 있는지 없는지 상관 X
     properties:
       hibernate:
         show_sql: true

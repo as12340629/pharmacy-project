@@ -1,6 +1,7 @@
 package com.my.pharmacy_back.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.my.pharmacy_back.entity.PharmacyEntity;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -30,4 +31,16 @@ public class DocumentDto {
 
     @JsonProperty("distance")
     private double distance;
+
+    // DTO -> Entity
+    public static PharmacyEntity toEntity(DocumentDto dto) {
+        return PharmacyEntity.builder()
+                .placeId(dto.getPlaceId())
+                .placeName(dto.getPlaceName())
+                .addressName(dto.getAddressName())
+                .phone(dto.getPhone())
+                .latitude(dto.getLatitude())
+                .longitude(dto.getLongitude())
+                .build();
+    }
 }
