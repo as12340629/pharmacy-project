@@ -1,14 +1,18 @@
 package com.my.pharmacy_back.service;
 
+import com.my.pharmacy_back.dto.DocumentDto;
 import com.my.pharmacy_back.dto.KakaoApiResponseDto;
+import com.my.pharmacy_back.dto.OutputDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -44,5 +48,40 @@ public class KakaoCategorySearchService {
                 .retrieve()
                 .body(KakaoApiResponseDto.class); // JSON -> DTO 변환
         return response;
+    }
+
+    public List<OutputDto> makeOutputDto(List<DocumentDto> documentList) {
+        return documentList.stream()
+                .limit(3)
+                .map(x -> convertDto(x))
+                .toList();
+    }
+
+    // DocumentDto -> OutputDto 변환
+    // 길찾기, 로드뷰 url 생성
+    private OutputDto convertDto(DocumentDto documentDto) {
+        String ROAD_VIEW_URL = "https://map.kakao.com/link/roadview/";
+        String DIRECTION_URL = "https://map.kakao.com/link/map/";
+        // 길안내 url 만들기
+        // https://map.kakao.com/link/map/뜰,37.27711224365106,127.02773555464407
+        String params = String.join(","
+                , documentDto.getPlaceName()
+                , String.valueOf(documentDto.getLatitude())
+                , String.valueOf(documentDto.getLongitude()));
+        String mapUrl = UriComponentsBuilder
+                .fromUriString(DIRECTION_URL + params)
+                .toUriString();
+        // https://map.kakao.com/link/roadview/37.27711224365106,127.02773555464407
+        String roadUrl = ROAD_VIEW_URL + documentDto.getLatitude() + "," +
+                documentDto.getLongitude();
+        // 빌더를 통해서 결합한 후 리턴
+        return OutputDto.builder()
+                .placeName(documentDto.getPlaceName())
+                .addressName(documentDto.getAddressName())
+                .phone(documentDto.getPhone())
+                .distance(String.format("%.0f m", documentDto.getDistance()))
+                .directionURL(mapUrl)
+                .roadViewURL(roadUrl)
+                .build();
     }
 }
